@@ -186,6 +186,9 @@ rotate them with versioned names and a coordinated stack update.
 
 ## Deploy
 
+For automated releases and post-deployment checks, see the
+[continuous deployment runbook](../deploy/cd/README.md).
+
 Authenticate Docker to GHCR first if the image is private. Then export the
 non-secret deployment settings:
 
@@ -239,8 +242,9 @@ return to `2/2` afterward.
 
 ### Database persistence
 
-Create a known record through the application before this check. Record the
-database task name, force Swarm to replace it, and verify the record afterward:
+Run this check on an isolated test Swarm with a disposable database. Create
+a known record through the application, record the database task ID, force
+Swarm to replace it, and verify the record afterward:
 
 ```bash
 docker service ps splitmate_db
