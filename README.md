@@ -258,6 +258,7 @@ Each member's contributions below can be traced to the commits and pull requests
 - Created the original infrastructure: the API Dockerfile, Docker Compose, the Caddy configuration, the Docker Swarm stack, the secret scripts and the deployment runbook (PR #4, merged through PR #7).
 - Added the one-shot `migrate` service and CI validation of the production stack, and fixed the PostgreSQL data path on the DigitalOcean Volume (PR #7).
 - Merged the integrated deployment into `main` (PR #7).
+- Added the sanitized CD workflow, runbook and rollout scripts to this repository (`deploy/cd/`, commit 6cb16d1).
 - Deployed SplitMate to the three-node DigitalOcean Swarm and verified the public site. Wrote the Technical Stack, Development Guide and Deployment Information sections (PR #8).
 
 ### Zhuoxin Liu (`Aries-bot-xin`): CI/CD, monitoring and resilience
