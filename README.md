@@ -227,7 +227,38 @@ TODO (Zhuoxin) — summary only; details in ai-session.md
 
 ## Individual Contributions
 
-TODO (Ting Kan)
+Each member's contributions below can be traced to the commits and pull requests in this repository.
+
+### Fanyi Luo (`LFY10`): backend
+
+- Designed the database schema (users, groups, memberships, expenses, expense shares and settlements) with Alembic migrations, storing money as `NUMERIC(12,2)` (PR #6).
+- Implemented all 13 FastAPI endpoints with JWT authentication and argon2 password hashing, plus the split, balance and settlement services (PR #6).
+- Wrote 59 backend tests, including access-control and group-isolation tests, along with `docs/backend.md` and a demo seed script (PR #6).
+- Fixed the integration issues reported after frontend testing (Issue #3) and reviewed the API contract (PR #1).
+- [TO CONFIRM: video demo]
+
+### Ting Kan Wu (`roywu0925`): frontend and integration
+
+- Set up the repository and drafted the API contract that the frontend and backend were both built against (PR #1).
+- Built the React and TypeScript frontend, developed against a mock API: accounts, groups and invite codes, expenses with a live split preview, balances, settlements and filtered history, covered by 146 tests (PR #2).
+- Tested the frontend end-to-end against the real backend, reported the mismatches in Issue #3, and reviewed and merged the backend (PR #6).
+- Built the Caddy image that serves the production frontend, with SPA fallback, caching rules and security headers (PR #5, merged through PR #7).
+- Wrote the Motivation, Objectives, Features, User Guide, Individual Contributions and Lessons Learned sections, and integrated the final report (PR #8).
+
+### Zhiyuan Diao (`geoffkylin1`, `zdiao-Perle`): infrastructure and deployment
+
+- Created the original infrastructure: the API Dockerfile, Docker Compose, the Caddy configuration, the Docker Swarm stack, the secret scripts and the deployment runbook (PR #4, merged through PR #7).
+- Added the one-shot `migrate` service and CI validation of the production stack, and fixed the PostgreSQL data path on the DigitalOcean Volume (PR #7).
+- Merged the integrated deployment into `main` (PR #7).
+- [TO CONFIRM: DigitalOcean deployment; Technical Stack, Development Guide and Deployment Information sections]
+
+### Zhuoxin Liu (`Aries-bot-xin`): CI/CD, monitoring and resilience
+
+- Built the GitHub Actions CI: backend tests against PostgreSQL, frontend lint, tests and build, container builds and Swarm stack validation (PR #7).
+- Built the local Swarm resilience stack with two API replicas and a one-shot migration service, and tested replica failure and recovery (PR #7).
+- Set up monitoring with Prometheus, Blackbox Exporter, Alertmanager and a Grafana dashboard, with alert rules and a runbook (PR #7).
+- Integrated the backend into the deployment and made the JWT secret required (PR #7), and reviewed the frontend (PR #2).
+- [TO CONFIRM: CD workflow, `ai-session.md` and the AI Assistance section]
 
 ## Lessons Learned and Concluding Remarks
 
