@@ -31,7 +31,14 @@ The project is also a natural cloud-computing problem. Shared financial data mus
 
 ## Technical Stack
 
-TODO (Zhiyuan)
+| Layer | Technologies and role |
+|---|---|
+| Frontend | React, TypeScript, React Router and Tailwind CSS. Vite builds the application, MSW supplies a mock API for standalone development, and Vitest runs frontend tests. |
+| Backend | Python 3.12, FastAPI and Uvicorn serve the REST API. Pydantic validates requests, and authentication uses Argon2 password hashing and JWTs. |
+| Database | PostgreSQL 16 stores application data. SQLAlchemy and Psycopg handle database access, and Alembic applies schema migrations. |
+| Web server | Caddy serves the React build, resolves client-side routes, and proxies `/api/*` to FastAPI. |
+| Infrastructure | Docker Compose runs the local stack. Docker Swarm runs on DigitalOcean Droplets, with a DigitalOcean Block Storage volume for PostgreSQL and Swarm secrets for credentials. |
+| Verification and delivery | GitHub Actions runs pytest, frontend checks, image builds and stack validation. GitHub Container Registry (GHCR) hosts the release images. The local Swarm test stack uses Blackbox Exporter, Prometheus, Alertmanager and Grafana. |
 
 ## Features
 
@@ -130,100 +137,97 @@ Group pages are private. If someone who is not a member opens a group's link, Sp
 
 ## Development Guide
 
-TODO (Zhiyuan)
+### Run the full stack locally
 
-<!-- Existing content — Zhiyuan to revise -->
-
-### SplitMate
-
-SplitMate is a cloud-native shared-expense tracker for students, roommates, and
-small groups. The planned application uses FastAPI, React, PostgreSQL, Caddy,
-Docker Compose, and Docker Swarm on DigitalOcean.
-
-#### Current repository state
-
-The repository currently contains the API and deployment foundation. The
-business APIs, schema/migrations, and React frontend are developed by their
-respective owners and will integrate with these containers.
-
-```text
-.
-├── compose.yaml                 # Local Caddy/API/PostgreSQL stack
-├── Dockerfile                   # Non-root FastAPI runtime image
-├── deploy/
-│   ├── caddy/Caddyfile          # Local HTTP / production automatic HTTPS
-│   ├── swarm-stack.yaml         # Replicated production stack
-│   └── swarm.env.example        # Non-secret deployment settings
-├── docs/
-│   ├── api-contract.md
-│   └── infrastructure.md        # DigitalOcean and Swarm runbook
-├── scripts/
-│   ├── container-entrypoint.sh  # Loads Docker secret files
-│   ├── create-swarm-secrets.sh
-│   └── deploy-swarm.sh
-├── src/
-└── tests/
-```
-
-#### Run locally with Docker
+Install Docker Engine or Docker Desktop with Docker Compose v2. From the
+repository root, create a local configuration on your first run.
 
 ```bash
 cp .env.example .env
-docker compose up --build --detach
-curl http://localhost:8080/api/health
+openssl rand -hex 32
 ```
 
-Open <http://localhost:8080>. View or stop the stack with:
+Set `JWT_SECRET_KEY` in `.env` to the generated value and keep the file out of
+Git. Compose supplies local PostgreSQL settings and runs Alembic in the
+`migrate` service before starting the API.
 
 ```bash
+docker compose up --build --detach
 docker compose ps
-docker compose logs --follow
+curl --fail http://localhost:8080/api/health
+```
+
+Open <http://localhost:8080> to use SplitMate. The health endpoint returns
+`"status":"ok"` and the name of the API replica that handled the request.
+
+Use these commands to inspect logs or stop the stack.
+
+```bash
+docker compose logs --follow caddy api migrate db
 docker compose down
 ```
 
-The named PostgreSQL volume survives `docker compose down`.
+Compose preserves the named PostgreSQL volume when it stops the stack.
 
-#### Run tests without Docker
+### Run checks and develop individual components
+
+Use Python 3.12 for backend checks. Test collection needs a database URL.
+Selecting `not integration` skips the tests that connect to PostgreSQL.
+For database-backed tests and a standalone API server, follow the
+[backend setup guide](docs/backend.md#local-development).
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-python -m pytest
+python -m pip install -r requirements.txt
+DATABASE_URL=postgresql+psycopg://localhost/splitmate python -m pytest -m 'not integration'
 ```
 
-#### Deploy to DigitalOcean
+For frontend checks, use Node.js 22.12 or newer.
 
-Follow [the infrastructure runbook](docs/infrastructure.md). It covers Swarm
-ports and initialization, the DigitalOcean Volume, node labels, external
-secrets, Caddy HTTPS, deployment, and the required failure/persistence demos.
+```bash
+cd frontend
+npm ci
+npm run lint
+npm test
+npm run build
+```
 
-#### Monitoring and resilience
+Run `npm run dev` from `frontend/` for a Vite server on
+<http://localhost:5173> with the mock API. See the
+[frontend guide](frontend/README.md) to connect it to a running FastAPI server.
 
-The local Docker Swarm test stack includes two API replicas and a complete
-monitoring path using Blackbox Exporter, Prometheus, Alertmanager, and Grafana.
+### Deployment and resilience testing
 
-The monitoring dashboard displays application health, HTTP status, recent
-availability, and health-check response time. Prometheus triggers a critical
-alert when the application health endpoint remains unavailable for 20 seconds.
-
-Follow the [monitoring and resilience runbook](docs/monitoring.md) for local
-deployment, dashboard access, alert testing, API failure recovery, and database
-persistence verification.
-
-#### Collaboration
-
-Do not push directly to `main`. Create a `feature/`, `fix/`, `docs/`, or
-`chore/` branch, use Conventional Commit messages, run tests, and open a pull
-request for teammate review. Never commit `.env` files or production secrets.
+The [infrastructure runbook](docs/infrastructure.md) covers Swarm setup, node
+labels, persistent storage, secrets and deployment. The
+[monitoring and resilience runbook](docs/monitoring.md) covers the local Swarm
+test stack, including replica recovery, PostgreSQL persistence and alerts.
+Submit changes through a pull request for teammate review and keep production
+secrets out of Git.
 
 ## Deployment Information
 
-**Live URL:** http://159.203.60.153/
+**Live URL** [http://159.203.60.153/](http://159.203.60.153/)
 
-The application runs on a three-node DigitalOcean Docker Swarm cluster. The current production entry point uses HTTP on the public IP; no domain or HTTPS certificate is configured yet.
+SplitMate runs in DigitalOcean's Toronto region (`tor1`) on a Docker Swarm
+with one manager and two workers. Caddy serves the frontend and routes API
+requests to two FastAPI replicas. One PostgreSQL 16 service runs on the
+database worker, where a 10 GiB DigitalOcean Block Storage volume persists
+the data across container replacement. A one-shot Alembic task applies schema
+migrations as part of a rollout.
 
-TODO (Zhiyuan)
+The public endpoint uses HTTP on the manager's public IP. Caddy can enable
+HTTPS when a DNS name is configured. On December 3, 2026, the homepage and
+public health endpoint returned HTTP 200, and Swarm reported both API
+replicas and the Caddy and PostgreSQL services running.
+[Public health endpoint](http://159.203.60.153/api/health)
+
+The deployment workflow checks for new `main` commits with successful CI,
+publishes commit-tagged API and Caddy images to GHCR, and deploys them from a
+self-hosted Actions runner on the Swarm manager.
+[Deployment integration in PR #7](https://github.com/geoffkylin1/ECE-1779-Project/pull/7) ·
+[CI run for the merged release](https://github.com/geoffkylin1/ECE-1779-Project/actions/runs/46530360584)
 
 ## AI Assistance & Verification (Summary)
 
@@ -254,7 +258,7 @@ Each member's contributions below can be traced to the commits and pull requests
 - Created the original infrastructure: the API Dockerfile, Docker Compose, the Caddy configuration, the Docker Swarm stack, the secret scripts and the deployment runbook (PR #4, merged through PR #7).
 - Added the one-shot `migrate` service and CI validation of the production stack, and fixed the PostgreSQL data path on the DigitalOcean Volume (PR #7).
 - Merged the integrated deployment into `main` (PR #7).
-- [TO CONFIRM: DigitalOcean deployment; Technical Stack, Development Guide and Deployment Information sections]
+- Deployed SplitMate to the three-node DigitalOcean Swarm and verified the public site. Wrote the Technical Stack, Development Guide and Deployment Information sections (PR #8).
 
 ### Zhuoxin Liu (`Aries-bot-xin`): CI/CD, monitoring and resilience
 
