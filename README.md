@@ -63,7 +63,7 @@ The project is also a natural cloud-computing problem. Shared financial data mus
 | Orchestration (Docker Swarm) | Two stateless API replicas with health checks every 10 seconds, automatic restart on failure, rolling updates with automatic rollback, and Docker secrets for the JWT key and database password. |
 | Monitoring | In our Swarm test environment, Blackbox Exporter probes `/api/health` through Caddy every 5 seconds, Prometheus stores the results, Alertmanager fires on downtime (20 s) or slow responses (over 2 s), and Grafana shows a four-panel dashboard. |
 | Advanced feature: Security | Hashed passwords, JWT authentication, a membership check on every group endpoint (401, then 404, then 403), automated cross-group access tests on both the frontend and the backend, Docker secrets, security headers, and Caddy configured to enable HTTPS automatically once a domain is attached (the current deployment serves HTTP on its public IP). |
-| Advanced feature: CI/CD | GitHub Actions runs backend tests against PostgreSQL, frontend lint, tests and build, and container builds, and validates the Swarm stack files on every pull request and push. [TO CONFIRM: automated deployment] |
+| Advanced feature: CI/CD | GitHub Actions runs backend tests against PostgreSQL, frontend lint, tests and build, and container builds, and validates the Swarm stack files on every pull request and push. Deployment is automated by a CD pipeline on a self-hosted GitHub Actions runner on the Swarm manager node, which runs three stages (discover, publish, deploy) and performs a rolling update of the stack. The live pipeline runs from a private repository so deployment secrets stay out of this public repo; a sanitized copy of the workflow, its runbook and the rollout verification script are in [`deploy/cd/`](deploy/cd/README.md). |
 
 ## User Guide
 
@@ -266,7 +266,8 @@ Each member's contributions below can be traced to the commits and pull requests
 - Built the local Swarm resilience stack with two API replicas and a one-shot migration service, and tested replica failure and recovery (PR #7).
 - Set up monitoring with Prometheus, Blackbox Exporter, Alertmanager and a Grafana dashboard, with alert rules and a runbook (PR #7).
 - Integrated the backend into the deployment and made the JWT secret required (PR #7), and reviewed the frontend (PR #2).
-- [TO CONFIRM: CD workflow, `ai-session.md` and the AI Assistance section]
+- Set up continuous deployment: a self-hosted GitHub Actions runner on the Swarm manager node running a discover, publish and deploy pipeline, and verified the production rollout (API 2/2, Caddy 1/1, PostgreSQL 1/1). The pipeline lives in a private deployment repository; a sanitized copy is in `deploy/cd/`.
+- [TO CONFIRM: `ai-session.md` and the AI Assistance section]
 
 ## Lessons Learned and Concluding Remarks
 
