@@ -52,10 +52,10 @@ TODO (Zhiyuan)
 |---|---|
 | Docker and Docker Compose | The frontend (Caddy serving the React build), the FastAPI backend and PostgreSQL each run in containers; `docker compose up --build` starts the full stack locally. |
 | PostgreSQL and persistent storage | Money is stored as `NUMERIC(12,2)`, and the schema is managed with Alembic migrations that run once in a dedicated `migrate` service. In production, PostgreSQL 16 stores its data on a DigitalOcean Volume and is pinned to the node it is attached to. |
-| Deployment on DigitalOcean | [TO CONFIRM: live URL and cluster size] |
+| Deployment on DigitalOcean | Deployed on a three-node DigitalOcean Docker Swarm cluster running two API replicas, Caddy and PostgreSQL, at http://159.203.60.153/. |
 | Orchestration (Docker Swarm) | Two stateless API replicas with health checks every 10 seconds, automatic restart on failure, rolling updates with automatic rollback, and Docker secrets for the JWT key and database password. |
 | Monitoring | In our Swarm test environment, Blackbox Exporter probes `/api/health` through Caddy every 5 seconds, Prometheus stores the results, Alertmanager fires on downtime (20 s) or slow responses (over 2 s), and Grafana shows a four-panel dashboard. |
-| Advanced feature: Security | Hashed passwords, JWT authentication, a membership check on every group endpoint (401, then 404, then 403), automated cross-group access tests on both the frontend and the backend, Docker secrets, HTTPS through Caddy and security headers. |
+| Advanced feature: Security | Hashed passwords, JWT authentication, a membership check on every group endpoint (401, then 404, then 403), automated cross-group access tests on both the frontend and the backend, Docker secrets, security headers, and Caddy configured to enable HTTPS automatically once a domain is attached (the current deployment serves HTTP on its public IP). |
 | Advanced feature: CI/CD | GitHub Actions runs backend tests against PostgreSQL, frontend lint, tests and build, and container builds, and validates the Swarm stack files on every pull request and push. [TO CONFIRM: automated deployment] |
 
 ## User Guide
@@ -219,6 +219,10 @@ request for teammate review. Never commit `.env` files or production secrets.
 
 ## Deployment Information
 
+**Live URL:** http://159.203.60.153/
+
+The application runs on a three-node DigitalOcean Docker Swarm cluster. The current production entry point uses HTTP on the public IP; no domain or HTTPS certificate is configured yet.
+
 TODO (Zhiyuan)
 
 ## AI Assistance & Verification (Summary)
@@ -264,16 +268,16 @@ Each member's contributions below can be traced to the commits and pull requests
 
 ### Lessons learned
 
-- **Agree on interfaces before writing code.** We wrote the API contract first, covering every endpoint, field, status code and the money format. The frontend was built against a mock API that followed it, so when the real backend arrived, all 13 endpoints worked with almost no changes, and four people could work in parallel.
-- **Integration is where the bugs hide.** Each part passed its own tests, but the first deployment configuration did not match the backend: it started the wrong application module, used `JWT_SECRET` instead of `JWT_SECRET_KEY`, used the wrong PostgreSQL driver, and never ran migrations. Running the whole stack together early, rather than reading each part separately, is what exposed these.
-- **Make tests prove what they claim.** To check that the cross-group access tests were not passing by accident, we temporarily removed the membership check and confirmed that they failed. A test that cannot fail is not evidence.
+- **Agree on interfaces before writing code.** We wrote the API contract first, covering every endpoint, field, status code and the money format. The frontend was built against a mock API that followed it, so four people could work in parallel, and connecting the real backend needed only a short list of small fixes (Issue #3) rather than a redesign.
+- **Integration is where the bugs hide.** Each part passed its own tests, but the first deployment configuration did not match the backend: it started the wrong application module, used `JWT_SECRET` instead of `JWT_SECRET_KEY`, used the wrong PostgreSQL driver, and never ran migrations. Reviewing the deployment configuration against the backend code before merging exposed all four. The lesson: integrate and run the whole stack as early as possible.
+- **Make tests prove what they claim.** To check that the cross-group access tests were not passing by accident, we temporarily removed the membership check from the mock API and confirmed that the frontend's cross-group tests failed. A test that cannot fail is not evidence.
 - **Keep state in one place.** Stateless API replicas made scaling and recovery simple: Swarm can replace a failed replica, and any replica can serve any request. The cost is that all state lives in a single PostgreSQL service on one volume, which is our main single point of failure.
 - **Exact money needs one rule everywhere.** Storing money as `NUMERIC(12,2)` and splitting in integer cents, with the same leftover-cent rule in the frontend preview and the backend, means every split adds up exactly to the total.
--Treat AI output as a draft, not an answer. We used AI tools to help draft code and configuration, and reviewed every suggestion before it was merged. Some suggestions were wrong, such as a mock-API file that slipped into the production frontend build. Automated tests, pull-request reviews and checks against the running system caught these. Details are in ai-session.md.
+- **Treat AI output as a draft, not an answer.** We used AI tools to help draft code and configuration, and reviewed every suggestion before it was merged. Some suggestions were wrong: a mock-API file slipped into the production frontend build, which we caught by inspecting the build output. We then added a check to the Docker build that fails if any mock code is present. Details are in `ai-session.md`.
 
 ### Concluding remarks
 
-SplitMate turns a familiar everyday problem, splitting shared costs fairly, into a complete cloud-native application: exact equal splits, live balances and settlements, a private shared history, replicated API services on Docker Swarm, persistent PostgreSQL storage, monitoring, and automated testing and deployment. With more time, we would remove the database single point of failure with a managed or replicated PostgreSQL and automatic backups, add custom split amounts, and move monitoring and alerting into the production deployment.
+SplitMate turns a familiar everyday problem, splitting shared costs fairly, into a complete cloud-native application: exact equal splits, live balances and settlements, a private shared history, replicated API services on Docker Swarm, persistent PostgreSQL storage, monitoring, and automated testing and deployment. With more time, we would attach a domain to enable HTTPS, remove the database single point of failure with a managed or replicated PostgreSQL and automatic backups, add custom split amounts, and move monitoring and alerting into the production deployment.
 
 ## Video Demo
 
