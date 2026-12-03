@@ -60,7 +60,73 @@ TODO (Zhiyuan)
 
 ## User Guide
 
-TODO (Ting Kan)
+Open the live URL listed under [Deployment Information](#deployment-information) in any modern browser, on a laptop or a phone. To run SplitMate locally instead, see the [Development Guide](#development-guide).
+
+### 1. Create an account and log in
+
+1. Click **Create one** on the login page.
+2. Enter a display name, your email, and a password of at least 8 characters, then confirm the password and click **Create account**.
+3. After registering, you are logged in automatically and land on **My groups**.
+
+Your session lasts 60 minutes. When it expires, log in again and SplitMate returns you to the page you were on.
+
+<!-- SCREENSHOT: docs/images/user-login.png — login page -->
+
+### 2. Create a group and invite members
+
+1. On **My groups**, click **New group**, enter a name (for example, "Apartment 4B") and click **Create group**.
+2. SplitMate shows an eight-character invite code. Click **Copy** and send it to your roommates.
+
+<!-- SCREENSHOT: docs/images/user-create-group.png — new group with its invite code -->
+
+### 3. Join a group
+
+1. On **My groups**, enter the eight-character code in the **Join with code** card and click **Join group**. Upper or lower case both work.
+2. SplitMate opens the group page. You only see the groups you belong to.
+
+### 4. Add an expense
+
+1. On the group page, click **+ Add expense**.
+2. Enter the amount, choose who paid under **Paid by**, and tick the members who shared it under **Split between**. Everyone is ticked by default. Pick a category, check the date and add an optional note.
+3. Before saving, check the **Split preview**: it shows each person's share to the cent and confirms that the shares add up to the total.
+4. Click **Add expense**. Balances and the history update immediately.
+
+<!-- SCREENSHOT: docs/images/user-add-expense.png — add-expense form with the split preview -->
+
+### 5. Check balances
+
+The **Balances** card lists every member:
+
+- **gets back $X** (green): this member is owed money.
+- **owes $X** (red): this member should pay others.
+- **settled up** (grey): nothing is owed.
+
+Your own row is highlighted, and all balances add up to zero.
+
+<!-- SCREENSHOT: docs/images/user-balances.png — balances card -->
+
+### 6. Record a repayment
+
+1. Next to a member who owes money, click **Settle up**. The form fills in who pays, who receives, and the amount.
+2. Adjust the amount or date if needed, then click **Record settlement**. The balances update immediately.
+
+You can also open **+ Record settlement** and fill in the form yourself.
+
+<!-- SCREENSHOT: docs/images/user-settle-up.png — settlement form pre-filled by Settle up -->
+
+### 7. Review and filter the history
+
+1. In the **History** card, switch between the **Expenses** and **Settlements** tabs.
+2. Filter by **From date** and **To date** or by **Category**. Click **Clear filters** to see everything again.
+3. Click **Shares** under an expense to see each person's share.
+
+<!-- SCREENSHOT: docs/images/user-history.png — history with a category filter applied -->
+
+### 8. Privacy
+
+Group pages are private. If someone who is not a member opens a group's link, SplitMate shows "You are not a member of this group" and no group data.
+
+<!-- SCREENSHOT: docs/images/user-access-denied.png — 403 page for a non-member -->
 
 ## Development Guide
 
