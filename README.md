@@ -239,13 +239,13 @@ Each member's contributions below can be traced to the commits and pull requests
 
 ### Ting Kan Wu (`roywu0925`): frontend and integration
 
-- Set up the repository and drafted the API contract that the frontend and backend were both built against (PR #1).
+- Created the initial project skeleton and drafted the API contract that the frontend and backend were both built against (PR #1).
 - Built the React and TypeScript frontend, developed against a mock API: accounts, groups and invite codes, expenses with a live split preview, balances, settlements and filtered history, covered by 146 tests (PR #2).
 - Tested the frontend end-to-end against the real backend, reported the mismatches in Issue #3, and reviewed and merged the backend (PR #6).
 - Built the Caddy image that serves the production frontend, with SPA fallback, caching rules and security headers (PR #5, merged through PR #7).
 - Wrote the Motivation, Objectives, Features, User Guide, Individual Contributions and Lessons Learned sections, and integrated the final report (PR #8).
 
-### Zhiyuan Diao (`geoffkylin1`, `zdiao-Perle`): infrastructure and deployment
+### Zhiyuan Diao (`geoffkylin`, `geoffkylin1`, `zdiao-Perle`): infrastructure and deployment
 
 - Created the original infrastructure: the API Dockerfile, Docker Compose, the Caddy configuration, the Docker Swarm stack, the secret scripts and the deployment runbook (PR #4, merged through PR #7).
 - Added the one-shot `migrate` service and CI validation of the production stack, and fixed the PostgreSQL data path on the DigitalOcean Volume (PR #7).
@@ -262,7 +262,18 @@ Each member's contributions below can be traced to the commits and pull requests
 
 ## Lessons Learned and Concluding Remarks
 
-TODO (Ting Kan)
+### Lessons learned
+
+- **Agree on interfaces before writing code.** We wrote the API contract first, covering every endpoint, field, status code and the money format. The frontend was built against a mock API that followed it, so when the real backend arrived, all 13 endpoints worked with almost no changes, and four people could work in parallel.
+- **Integration is where the bugs hide.** Each part passed its own tests, but the first deployment configuration did not match the backend: it started the wrong application module, used `JWT_SECRET` instead of `JWT_SECRET_KEY`, used the wrong PostgreSQL driver, and never ran migrations. Running the whole stack together early, rather than reading each part separately, is what exposed these.
+- **Make tests prove what they claim.** To check that the cross-group access tests were not passing by accident, we temporarily removed the membership check and confirmed that they failed. A test that cannot fail is not evidence.
+- **Keep state in one place.** Stateless API replicas made scaling and recovery simple: Swarm can replace a failed replica, and any replica can serve any request. The cost is that all state lives in a single PostgreSQL service on one volume, which is our main single point of failure.
+- **Exact money needs one rule everywhere.** Storing money as `NUMERIC(12,2)` and splitting in integer cents, with the same leftover-cent rule in the frontend preview and the backend, means every split adds up exactly to the total.
+-Treat AI output as a draft, not an answer. We used AI tools to help draft code and configuration, and reviewed every suggestion before it was merged. Some suggestions were wrong, such as a mock-API file that slipped into the production frontend build. Automated tests, pull-request reviews and checks against the running system caught these. Details are in ai-session.md.
+
+### Concluding remarks
+
+SplitMate turns a familiar everyday problem, splitting shared costs fairly, into a complete cloud-native application: exact equal splits, live balances and settlements, a private shared history, replicated API services on Docker Swarm, persistent PostgreSQL storage, monitoring, and automated testing and deployment. With more time, we would remove the database single point of failure with a managed or replicated PostgreSQL and automatic backups, add custom split amounts, and move monitoring and alerting into the production deployment.
 
 ## Video Demo
 
