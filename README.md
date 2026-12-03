@@ -9,7 +9,7 @@ TODO (all): name, student number, preferred email
 | Fanyi Luo | TODO | TODO |
 | Ting Kan Wu | TODO | TODO |
 | Zhiyuan Diao | TODO | TODO |
-| Zhuoxin Liu | TODO | TODO |
+| Zhuoxin Liu | 1013922490 | zhuoxin.liu@mail.utoronto.ca |
 
 ## Motivation
 
