@@ -133,7 +133,13 @@ The production CD workflow completed all three stages—discover, publish, and d
 #### Monitoring and recovery evidence Click **Clear filters** to see everything again.
 3. Click **Shares** under an expense to see each person's share.
 #### Production rollout verification
+#### DigitalOcean native monitoring
 
+DigitalOcean’s monitoring agent is enabled on the Swarm manager and provides host-level CPU and load metrics.
+
+![DigitalOcean monitoring on the Swarm manager](docs/images/digitalocean-monitoring.webp)
+
+## Deployment Information
 The rollout verification confirmed that all production services were running, the database migration completed successfully, the API was healthy, and the frontend returned HTTP 200.
 
 ![Verified production rollout](docs/images/production-rollout.webp)
