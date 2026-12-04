@@ -221,7 +221,7 @@ The public endpoint uses HTTP on the manager's public IP. Caddy can enable
 HTTPS when a DNS name is configured. On December 3, 2026, the homepage and
 public health endpoint returned HTTP 200, and Swarm reported both API
 replicas and the Caddy and PostgreSQL services running.
-[Public health endpoint](http://159.203.60.153/api/health)
+[Public health endpoint](http://159.203.60.153/api/health)![PowerShell verification showing 20 health checks distributed across two API replicas](docs/images/swarm-load-balancing.webp)*Production load-balancing verification: 20 requests to `/api/health` reached both API replicas, with 10 responses from each replica.*
 
 The deployment workflow checks for new `main` commits with successful CI,
 publishes commit-tagged API and Caddy images to GHCR, and deploys them from a
