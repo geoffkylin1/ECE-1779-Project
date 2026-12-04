@@ -124,7 +124,13 @@ You can also open **+ Record settlement** and fill in the form yourself.
 ### 7. Review and filter the history
 
 1. In the **History** card, switch between the **Expenses** and **Settlements** tabs.
-2. Filter by **From date** and **To date** or by **Category**. Click **Clear filters** to see everything again.
+2. Filter by **From date** and **To date** or by **Category**.#### Continuous deployment evidence
+
+The production CD workflow completed all three stages—discover, publish, and deploy—successfully.
+
+![Successful production CD workflow](docs/images/cd-success.webp)
+
+#### Monitoring and recovery evidence Click **Clear filters** to see everything again.
 3. Click **Shares** under an expense to see each person's share.
 
 <!-- SCREENSHOT: docs/images/user-history.png — history with a category filter applied -->
