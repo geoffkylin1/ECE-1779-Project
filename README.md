@@ -206,6 +206,20 @@ test stack, including replica recovery, PostgreSQL persistence and alerts.
 Submit changes through a pull request for teammate review and keep production
 secrets out of Git.
 
+#### Monitoring and recovery evidence
+
+**Healthy baseline:** Grafana reports the service as healthy, HTTP 200, and 100% availability.
+
+![Grafana healthy baseline](docs/images/grafana-healthy.webp)
+
+**Failure detected:** During the failure test, the probe reports DOWN and HTTP status 0, while response time exceeds three seconds.
+
+![Grafana detecting service failure](docs/images/grafana-down.webp)
+
+**Service recovered:** After recovery, the health check returns HTTP 200 again. The five-minute availability gauge still includes the earlier outage window.
+
+![Grafana showing service recovery](docs/images/grafana-recovered.webp)
+
 ## Deployment Information
 
 **Live URL** [http://159.203.60.153/](http://159.203.60.153/)
