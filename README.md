@@ -231,7 +231,7 @@ self-hosted Actions runner on the Swarm manager.
 
 ## AI Assistance & Verification (Summary)
 
-TODO (Zhuoxin) — summary only; details in ai-session.md
+We used AI tools to support CI/CD design, deployment-state diagnosis, and verification planning for Swarm load balancing. AI output was treated as a draft, not an authority. For example, AI initially concluded that CD was incomplete because the public repository contained no rollout workflow; this missed the deliberately private deployment repository and self-hosted runner. We corrected the conclusion by inspecting the private workflow and production Swarm, then verified the system through CI/CD logs, immutable image digests, service replica counts, HTTP health checks, and repeated requests reaching both API replicas. Three representative interactions and our corrections are documented in [ai-session.md](ai-session.md).
 
 ## Individual Contributions
 
@@ -268,7 +268,7 @@ Each member's contributions below can be traced to the commits and pull requests
 - Set up monitoring with Prometheus, Blackbox Exporter, Alertmanager and a Grafana dashboard, with alert rules and a runbook (PR #7).
 - Integrated the backend into the deployment and made the JWT secret required (PR #7), and reviewed the frontend (PR #2).
 - Set up continuous deployment: a self-hosted GitHub Actions runner on the Swarm manager node and a three-stage discover, publish and deploy pipeline, and verified the production rollout (API 2/2, Caddy 1/1, PostgreSQL 1/1). The pipeline lives in a private deployment repository; a sanitized copy is in `deploy/cd/`.
-- [TO CONFIRM: `ai-session.md` and the AI Assistance section]
+- Documented three representative AI-assisted engineering interactions and their technical verification in `ai-session.md`, and wrote the final report's AI Assistance & Verification summary.
 
 ## Lessons Learned and Concluding Remarks
 
@@ -279,7 +279,7 @@ Each member's contributions below can be traced to the commits and pull requests
 - **Make tests prove what they claim.** To check that the cross-group access tests were not passing by accident, we temporarily removed the membership check from the mock API and confirmed that the frontend's cross-group tests failed. A test that cannot fail is not evidence.
 - **Keep state in one place.** Stateless API replicas made scaling and recovery simple: Swarm can replace a failed replica, and any replica can serve any request. The cost is that all state lives in a single PostgreSQL service on one volume, which is our main single point of failure.
 - **Exact money needs one rule everywhere.** Storing money as `NUMERIC(12,2)` and splitting in integer cents, with the same leftover-cent rule in the frontend preview and the backend, means every split adds up exactly to the total.
-- **Treat AI output as a draft, not an answer.** We used AI tools to help draft code and configuration, and reviewed every suggestion before it was merged. Some suggestions were wrong: a mock-API file slipped into the production frontend build, which we caught by inspecting the build output. We then added a check to the Docker build that fails if any mock code is present. Details are in `ai-session.md`.
+- **Treat AI output as a draft, not an answer.** AI helped us reason about CI/CD and verification, but one assessment incorrectly inferred that CD was incomplete from the public repository alone. Checking the private deployment repository, self-hosted runner, rollout logs, and production health corrected that conclusion. Details are in [`ai-session.md`](ai-session.md).
 
 ### Concluding remarks
 
