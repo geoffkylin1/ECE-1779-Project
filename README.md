@@ -132,7 +132,13 @@ The production CD workflow completed all three stages—discover, publish, and d
 
 #### Monitoring and recovery evidence Click **Clear filters** to see everything again.
 3. Click **Shares** under an expense to see each person's share.
+#### Production rollout verification
 
+The rollout verification confirmed that all production services were running, the database migration completed successfully, the API was healthy, and the frontend returned HTTP 200.
+
+![Verified production rollout](docs/images/production-rollout.webp)
+
+#### Monitoring and recovery evidence
 <!-- SCREENSHOT: docs/images/user-history.png — history with a category filter applied -->
 
 ### 8. Privacy
