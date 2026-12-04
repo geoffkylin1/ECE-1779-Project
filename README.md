@@ -61,7 +61,7 @@ The project is also a natural cloud-computing problem. Shared financial data mus
 | PostgreSQL and persistent storage | Money is stored as `NUMERIC(12,2)`, and the schema is managed with Alembic migrations that run once in a dedicated `migrate` service. In production, PostgreSQL 16 stores its data on a DigitalOcean Volume and is pinned to the node it is attached to. |
 | Deployment on DigitalOcean | Deployed on a three-node DigitalOcean Docker Swarm cluster running two API replicas, Caddy and PostgreSQL, at http://159.203.60.153/. |
 | Orchestration (Docker Swarm) | Two stateless API replicas with health checks every 10 seconds, automatic restart on failure, rolling updates with automatic rollback, and Docker secrets for the JWT key and database password. |
-| Monitoring | In our Swarm test environment, Blackbox Exporter probes `/api/health` through Caddy every 5 seconds, Prometheus stores the results, Alertmanager fires on downtime (20 s) or slow responses (over 2 s), and Grafana shows a four-panel dashboard. |
+| Monitoring | In production, DigitalOcean monitoring tracks each node's CPU and load. In our Swarm test environment, Blackbox Exporter probes `/api/health` through Caddy every 5 seconds, Prometheus stores the results, Alertmanager fires on downtime (20 s) or slow responses (over 2 s), and Grafana shows a four-panel dashboard. |
 | Advanced feature: Security | Hashed passwords, JWT authentication, a membership check on every group endpoint (401, then 404, then 403), automated cross-group access tests on both the frontend and the backend, Docker secrets, security headers, and Caddy configured to enable HTTPS automatically once a domain is attached (the current deployment serves HTTP on its public IP). |
 | Advanced feature: CI/CD | GitHub Actions runs backend tests against PostgreSQL, frontend lint, tests and build, and container builds, and validates the Swarm stack files on every pull request and push. Deployment is automated by a three-stage CD pipeline (discover, publish, deploy): discover and deploy run on a self-hosted GitHub Actions runner on the Swarm manager, publish builds versioned images on a GitHub-hosted runner and pushes them to GHCR, and deploy updates each service with a rolling update and automatic rollback, then checks that the API is 2/2 and healthy. The live pipeline runs from a private repository so deployment secrets stay out of this public repo; a sanitized copy of the workflow and its runbook are in [`deploy/cd/`](deploy/cd/README.md). |
 
@@ -124,27 +124,9 @@ You can also open **+ Record settlement** and fill in the form yourself.
 ### 7. Review and filter the history
 
 1. In the **History** card, switch between the **Expenses** and **Settlements** tabs.
-2. Filter by **From date** and **To date** or by **Category**.#### Continuous deployment evidence
-
-The production CD workflow completed all three stages—discover, publish, and deploy—successfully.
-
-![Successful production CD workflow](docs/images/cd-success.webp)
-
-#### Monitoring and recovery evidence Click **Clear filters** to see everything again.
+2. Filter by **From date** and **To date** or by **Category**. Click **Clear filters** to see everything again.
 3. Click **Shares** under an expense to see each person's share.
-#### Production rollout verification
-#### DigitalOcean native monitoring
 
-DigitalOcean’s monitoring agent is enabled on the Swarm manager and provides host-level CPU and load metrics.
-
-![DigitalOcean monitoring on the Swarm manager](docs/images/digitalocean-monitoring.webp)
-
-## Deployment Information
-The rollout verification confirmed that all production services were running, the database migration completed successfully, the API was healthy, and the frontend returned HTTP 200.
-
-![Verified production rollout](docs/images/production-rollout.webp)
-
-#### Monitoring and recovery evidence
 <!-- SCREENSHOT: docs/images/user-history.png — history with a category filter applied -->
 
 ### 8. Privacy
@@ -253,13 +235,35 @@ The public endpoint uses HTTP on the manager's public IP. Caddy can enable
 HTTPS when a DNS name is configured. On December 3, 2026, the homepage and
 public health endpoint returned HTTP 200, and Swarm reported both API
 replicas and the Caddy and PostgreSQL services running.
-[Public health endpoint](http://159.203.60.153/api/health)![PowerShell verification showing 20 health checks distributed across two API replicas](docs/images/swarm-load-balancing.webp)*Production load-balancing verification: 20 requests to `/api/health` reached both API replicas, with 10 responses from each replica.*
+[Public health endpoint](http://159.203.60.153/api/health)
+
+![PowerShell verification showing 20 health checks distributed across two API replicas](docs/images/swarm-load-balancing.webp)
+
+*Production load-balancing verification: 20 requests to `/api/health` reached both API replicas, with 10 responses from each replica.*
 
 The deployment workflow checks for new `main` commits with successful CI,
 publishes commit-tagged API and Caddy images to GHCR, and deploys them from a
 self-hosted Actions runner on the Swarm manager.
 [Deployment integration in PR #7](https://github.com/geoffkylin1/ECE-1779-Project/pull/7) ·
 [CI run for the merged release](https://github.com/geoffkylin1/ECE-1779-Project/actions/runs/46530360584)
+
+### Continuous deployment evidence
+
+The production CD workflow completed all three stages—discover, publish, and deploy—successfully.
+
+![Successful production CD workflow](docs/images/cd-success.webp)
+
+### DigitalOcean native monitoring
+
+DigitalOcean’s monitoring agent is enabled on the Swarm manager and provides host-level CPU and load metrics.
+
+![DigitalOcean monitoring on the Swarm manager](docs/images/digitalocean-monitoring.webp)
+
+### Production rollout verification
+
+The rollout verification confirmed that all production services were running, the database migration completed successfully, the API was healthy, and the frontend returned HTTP 200.
+
+![Verified production rollout](docs/images/production-rollout.webp)
 
 ## AI Assistance & Verification (Summary)
 
