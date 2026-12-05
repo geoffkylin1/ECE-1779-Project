@@ -134,7 +134,13 @@ You can also open **+ Record settlement** and fill in the form yourself.
 Group pages are private. If someone who is not a member opens a group's link, SplitMate shows "You are not a member of this group" and no group data.
 
 <!-- SCREENSHOT: docs/images/user-access-denied.png — 403 page for a non-member -->
+#### Continuous integration evidence
 
+The pull request passed all required CI checks: backend tests, container build, and frontend checks.
+
+![Successful continuous integration checks](docs/images/ci-success.webp)
+
+#### Continuous deployment evidence
 ## Development Guide
 
 ### Run the full stack locally
