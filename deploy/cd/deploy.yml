@@ -1,0 +1,100 @@
+name: SplitMate CD
+
+# Install this example in a trusted private repository with a dedicated runner.
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Check runner and Swarm without building or deploying
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_REPOSITORY: ${{ vars.SOURCE_REPOSITORY }}
+  VERIFY_BASE_URL: ${{ vars.VERIFY_BASE_URL }}
+
+concurrency:
+  group: splitmate-production
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, splitmate-manager]
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      source_sha: ${{ steps.release.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify Swarm access
+        run: bash scripts/check-swarm.sh
+      - name: Verify current HTTP health
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_only
+        run: bash scripts/verify-rollout.sh
+      - id: release
+        name: Find a new successful push to public main
+        if: github.event_name != 'workflow_dispatch' || !inputs.verify_only
+        env:
+          DEPLOYMENT_TOKEN: ${{ github.token }}
+        run: bash scripts/discover.sh
+
+  publish:
+    needs: discover
+    if: needs.discover.outputs.source_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      api_image: ${{ steps.publish.outputs.api_image }}
+      caddy_image: ${{ steps.publish.outputs.caddy_image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ vars.SOURCE_REPOSITORY }}
+          ref: ${{ needs.discover.outputs.source_sha }}
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: ops
+          persist-credentials: false
+      - id: publish
+        name: Publish immutable API and Caddy images
+        env:
+          SOURCE_SHA: ${{ needs.discover.outputs.source_sha }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: bash ops/scripts/publish.sh
+
+  deploy:
+    needs: [discover, publish]
+    runs-on: [self-hosted, splitmate-manager]
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Roll out and verify SplitMate
+        env:
+          SOURCE_SHA: ${{ needs.discover.outputs.source_sha }}
+          API_IMAGE: ${{ needs.publish.outputs.api_image }}
+          CADDY_IMAGE: ${{ needs.publish.outputs.caddy_image }}
+          DEPLOYMENT_TOKEN: ${{ github.token }}
+          SWARM_GHCR_USERNAME: ${{ vars.SWARM_GHCR_USERNAME }}
+          SWARM_GHCR_READ_TOKEN: ${{ secrets.SWARM_GHCR_READ_TOKEN }}
+        run: bash scripts/deploy.sh
