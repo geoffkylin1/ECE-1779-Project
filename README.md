@@ -2,11 +2,9 @@
 
 ## Team Information
 
-TODO (all): name, student number, preferred email
-
 | Name | Student number | Preferred email |
 |---|---|---|
-| Fanyi Luo | TODO | TODO |
+| Fanyi Luo | 1008308635 | fanyi.luo@mail.utoronto.ca |
 | Ting Kan Wu | 1008474081 | tingkan.wu@mail.utoronto.ca |
 | Zhiyuan Diao | 1002315014 | zhiyuan.diao@mail.utoronto.ca |
 | Zhuoxin Liu | 1013922490 | zhuoxin.liu@mail.utoronto.ca |
@@ -293,7 +291,7 @@ Each member's contributions below can be traced to the commits and pull requests
 - Implemented all 13 FastAPI endpoints with JWT authentication and argon2 password hashing, plus the split, balance and settlement services (PR #6).
 - Wrote 59 backend tests, including access-control and group-isolation tests, along with `docs/backend.md` and a demo seed script (PR #6).
 - Fixed the integration issues reported after frontend testing (Issue #3) and reviewed the API contract (PR #1).
-- [TO CONFIRM: video demo]
+- Recorded and uploaded the video demo, and provided the User Guide screenshots (PR #10).
 
 ### Ting Kan Wu (`roywu0925`): frontend and integration
 
@@ -337,4 +335,4 @@ SplitMate turns a familiar everyday problem, splitting shared costs fairly, into
 
 ## Video Demo
 
-TODO (Fanyi): video URL
+[Watch the SplitMate video demo on YouTube](https://youtu.be/-p2GpzBHckY)
