@@ -127,7 +127,7 @@ You can also open **+ Record settlement** and fill in the form yourself.
 2. Filter by **From date** and **To date** or by **Category**. Click **Clear filters** to see everything again.
 3. Click **Shares** under an expense to see each person's share.
 
-![The History card with expenses and settlements](docs/images/user-history.webp)
+![The History card on the Expenses tab](docs/images/user-history.webp)
 
 ### 8. Privacy
 
