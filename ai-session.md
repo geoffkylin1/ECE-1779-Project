@@ -16,9 +16,8 @@ The AI initially concluded that production CD had not been completed because the
 
 ### What Our Team Did With It
 
-- We confirmed that the production workflow intentionally runs from the private `splitmate-deploy` repository.
-- We checked the self-hosted runner on `splitmate-manager-1` and inspected the production Swarm instead of accepting the initial conclusion.
-- We ran the three-stage `discover -> publish -> deploy` workflow and verified API `2/2`, Caddy `1/1`, PostgreSQL `1/1`, frontend HTTP `200`, and API health status `ok`.
+- We confirmed that the production workflow runs from the private `splitmate-deploy` repository through the self-hosted runner on `splitmate-manager-1`.
+- We ran `discover -> publish -> deploy` and verified API `2/2`, Caddy `1/1`, PostgreSQL `1/1`, frontend HTTP `200`, and API health status `ok`.
 - We placed sanitized workflow files and deployment instructions under `deploy/cd/` without exposing production secrets.
 
 ## 2. Designing and Validating the Production CD Workflow
@@ -35,11 +34,9 @@ The AI suggested separating public CI from privileged deployment. It proposed us
 
 ### What Our Team Did With It
 
-- We adapted the suggestion into the private `splitmate-deploy` repository.
-- We registered the manager runner as a systemd service.
-- We implemented the `discover`, `publish`, and `deploy` jobs.
-- We verified Docker access, anonymous GHCR image pulls, image digests, service replica counts, and application health.
-- The successful production rollout left the API at `2/2` replicas and Caddy at `1/1`.
+- We created the private `splitmate-deploy` repository and registered the manager runner as a systemd service.
+- We implemented the `discover`, `publish`, and `deploy` jobs using immutable image digests.
+- We verified Docker access, public GHCR pulls, image digests, service replica counts, and application health.
 
 ## 3. Verifying Load Balancing After the Caddy Fix
 
@@ -55,7 +52,6 @@ The AI explained that the reverse proxy could reuse one upstream HTTP connection
 
 ### What Our Team Did With It
 
-- A teammate reproduced the behaviour locally and added `transport http { keepalive off }` to the Caddy `/api` reverse proxy in PR #9.
+- A teammate reproduced the issue and added `transport http { keepalive off }` to the Caddy `/api` reverse proxy in PR #9.
 - We reviewed the change, required CI to pass, merged it, and deployed it through the CD workflow.
-- We sent 20 requests to `/api/health` and observed responses from both `c3ae1897857f` and `db5e02f22c68`.
-- This confirmed that requests reached both API replicas after the fix.
+- We sent 20 requests to `/api/health` and observed both replica IDs, confirming that both API replicas received traffic.
