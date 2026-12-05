@@ -84,7 +84,7 @@ Your session lasts 60 minutes. When it expires, log in again and SplitMate retur
 1. On **My groups**, click **New group**, enter a name (for example, "Apartment 4B") and click **Create group**.
 2. SplitMate shows an eight-character invite code. Click **Copy** and send it to your roommates.
 
-<!-- SCREENSHOT: docs/images/user-create-group.png — new group with its invite code -->
+![Creating a new group from My groups](docs/images/user-create-group.webp)
 
 ### 3. Join a group
 
@@ -98,7 +98,7 @@ Your session lasts 60 minutes. When it expires, log in again and SplitMate retur
 3. Before saving, check the **Split preview**: it shows each person's share to the cent and confirms that the shares add up to the total.
 4. Click **Add expense**. Balances and the history update immediately.
 
-<!-- SCREENSHOT: docs/images/user-add-expense.png — add-expense form with the split preview -->
+![The Add expense form](docs/images/user-add-expense.webp)
 
 ### 5. Check balances
 
@@ -119,7 +119,7 @@ Your own row is highlighted, and all balances add up to zero.
 
 You can also open **+ Record settlement** and fill in the form yourself.
 
-<!-- SCREENSHOT: docs/images/user-settle-up.png — settlement form pre-filled by Settle up -->
+![The Record settlement form](docs/images/user-settle-up.webp)
 
 ### 7. Review and filter the history
 
@@ -127,7 +127,7 @@ You can also open **+ Record settlement** and fill in the form yourself.
 2. Filter by **From date** and **To date** or by **Category**. Click **Clear filters** to see everything again.
 3. Click **Shares** under an expense to see each person's share.
 
-<!-- SCREENSHOT: docs/images/user-history.png — history with a category filter applied -->
+![The History card with expenses and settlements](docs/images/user-history.webp)
 
 ### 8. Privacy
 
