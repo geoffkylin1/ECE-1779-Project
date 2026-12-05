@@ -138,7 +138,15 @@ Group pages are private. If someone who is not a member opens a group's link, Sp
 
 The pull request passed all required CI checks: backend tests, container build, and frontend checks.
 
-![Successful continuous integration checks](docs/images/ci-success.webp)
+![Successful continuous integration checks](docs/images/ci-suc#### Published GHCR images
+
+The API and Caddy production images were published to GHCR with the same release tag, `2ec59c5`.
+
+![Published API image in GHCR](docs/images/ghcr-api.webp)
+
+![Published Caddy image in GHCR](docs/images/ghcr-caddy.webp)
+
+#### Monitoring and recovery evidencecess.webp)
 
 #### Continuous deployment evidence
 ## Development Guide
