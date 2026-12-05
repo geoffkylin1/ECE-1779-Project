@@ -77,7 +77,7 @@ Open the live URL listed under [Deployment Information](#deployment-information)
 
 Your session lasts 60 minutes. When it expires, log in again and SplitMate returns you to the page you were on.
 
-<!-- SCREENSHOT: docs/images/user-login.png — login page -->
+![login page](docs/images/user-login.webp)
 
 ### 2. Create a group and invite members
 
@@ -110,7 +110,7 @@ The **Balances** card lists every member:
 
 Your own row is highlighted, and all balances add up to zero.
 
-<!-- SCREENSHOT: docs/images/user-balances.png — balances card -->
+![balances card](docs/images/user-balances.webp)
 
 ### 6. Record a repayment
 
@@ -133,7 +133,7 @@ You can also open **+ Record settlement** and fill in the form yourself.
 
 Group pages are private. If someone who is not a member opens a group's link, SplitMate shows "You are not a member of this group" and no group data.
 
-<!-- SCREENSHOT: docs/images/user-access-denied.png — 403 page for a non-member -->
+![403 page for a non-member](docs/images/user-access-denied.webp)
 
 ## Development Guide
 
